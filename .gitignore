@@ -10,3 +10,6 @@ coverage/
 
 # Release binaries (built locally, see liveReleases/README.md)
 liveReleases/*.apk
+
+# Play Store bundles + upload keystore copy (never commit)
+aab/
