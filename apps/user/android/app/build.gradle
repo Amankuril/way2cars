@@ -94,7 +94,7 @@ android {
 
     namespace "in.way2cars.user"
     defaultConfig {
-        applicationId "in.way2cars.user"
+        applicationId "com.way2cars"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
