@@ -2,10 +2,15 @@
 
 | File | App | Package |
 |---|---|---|
-| `way2cars-user-v1.2.5.apk` | Renter app (latest) | `in.way2cars.user` |
-| `way2cars-host-v1.2.1.apk` | Host (vendor) app (latest) | `in.way2cars.host` |
+| `way2cars-user-v1.0.1.apk` | Renter app (latest) | `com.way2cars` |
+| `way2cars-host-v1.0.1.apk` | Host (vendor) app (latest) | `com.way2cars.host` |
 
 Older APKs were removed from this folder; each new version installs over the previous one.
+
+v1.0.1 renter + host (versionCode 2): Play Store numbering restarts here. The package names changed to `com.way2cars` /
+`com.way2cars.host`, so these are new apps: they install **beside** the old `in.way2cars.*` APKs (v1.2.5 / v1.2.1), not
+over them — uninstall the old app first. Bottom sheets and dialogs no longer slide partly off-screen on Android. The same
+build is uploaded to Play as `aab/way2cars-{user,host}-v1.0.1.aab`.
 
 v1.2.5 renter (versionCode 9): security deposit can be paid at the office at pickup (default) or online; the trip
 starts once staff mark it received in admin. Optional car wash at checkout: Water ₹199 / Foam ₹399 (GST-inclusive,
