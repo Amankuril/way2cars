@@ -142,7 +142,11 @@ export function KycScreen({ navigation }) {
   const youDone = !!(form.dateOfBirth && slotDone('selfie'));
   const current = !licenceDone ? 0 : !idDone ? 1 : !youDone ? 2 : FORM_STEPS.length;
   return (
-    <Screen tone="hero" footer={<Button title="Submit for verification" size="lg" block loading={submitting} disabled={uploader.busy} onPress={submit} />}>
+    <Screen
+      tone="hero"
+      footer={<Button title="Submit for verification" size="lg" block loading={submitting} disabled={uploader.busy} onPress={submit} />}
+      overlay={<SourceChooser visible={!!chooser} onClose={() => setChooser(null)} onPick={(source) => chooser && uploader.take(chooser.key, chooser.purpose, { source })} />}
+    >
       <HeroHeader compact title="Verify your licence">
         <T variant="bodySm" className="mt-1 text-white/85">{NEXT[current] || 'All set — submit for verification'}</T>
         <StepProgress steps={FORM_STEPS} current={current} tone="inverse" className="mb-1 mt-4" />
@@ -177,7 +181,6 @@ export function KycScreen({ navigation }) {
       </Step>
 
       <PressableRow onPress={() => navigation.navigate('CmsPage', { slug: 'privacy-policy' })} />
-      <SourceChooser visible={!!chooser} onClose={() => setChooser(null)} onPick={(source) => chooser && uploader.take(chooser.key, chooser.purpose, { source })} />
     </Screen>
   );
 }

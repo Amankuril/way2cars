@@ -57,7 +57,22 @@ export function CalendarScreen({ route }) {
   const del = useMutation({ mutationFn: (blockId) => api.del(`/api/v1/vendor/vehicles/${id}/blocks/${blockId}`), onSuccess: () => { setRemoving(null); invalidate(); toast('Block removed'); }, onError: (e) => toast(e.message, 'danger') });
 
   return (
-    <Screen header={<Header title="Availability" subtitle={title} />} footer={<Button title="Block dates" icon={Lock} block onPress={() => { setBlock({ startAt: null, endAt: null, reason: 'personal', note: '' }); setSheet(true); }} />}>
+    <Screen header={<Header title="Availability" subtitle={title} />} footer={<Button title="Block dates" icon={Lock} block onPress={() => { setBlock({ startAt: null, endAt: null, reason: 'personal', note: '' }); setSheet(true); }} />}
+      overlay={(
+        <>
+          <Sheet visible={sheet} onClose={() => setSheet(false)} title="Block dates" footer={<Button title="Block these dates" block disabled={!block.startAt || !block.endAt || block.endAt <= block.startAt} loading={add.isPending} onPress={() => add.mutate()} />}>
+            <View className="px-5 pb-3">
+              <Field label="From" value={block.startAt ? dateTime(block.startAt) : ''} placeholder="Select start" onPress={() => pick(block.startAt || new Date(), new Date(), (d) => setBlock((b) => ({ ...b, startAt: d, endAt: b.endAt && b.endAt > d ? b.endAt : new Date(d.getTime() + 86400000) })))} />
+              <Field label="Until" value={block.endAt ? dateTime(block.endAt) : ''} placeholder="Select end" onPress={() => pick(block.endAt || block.startAt || new Date(), block.startAt || new Date(), (d) => setBlock((b) => ({ ...b, endAt: d })))} />
+              <View className="mb-3 flex-row">{[['personal', 'Personal use'], ['maintenance', 'Maintenance'], ['other', 'Other']].map(([k, l]) => <Chip key={k} label={l} selected={block.reason === k} onPress={() => setBlock((b) => ({ ...b, reason: k }))} />)}</View>
+              <Field label="Note (optional)" value={block.note} onChangeText={(t) => setBlock((b) => ({ ...b, note: t.slice(0, 200) }))} />
+              <Notice tone="info">You can’t block dates that already have a booking.</Notice>
+            </View>
+          </Sheet>
+          <Confirm visible={!!removing} title="Remove this block?" message="The car becomes bookable for these dates again." confirmLabel="Remove" onCancel={() => setRemoving(null)} onConfirm={() => del.mutate(removing)} loading={del.isPending} />
+        </>
+      )}
+    >
       <View className="pt-4">
         {q.isLoading ? <Loading full={false} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
           <MonthGrid month={month} onMonthChange={(m) => { setMonth(m); setDay(null); }} decorate={(k) => ({ tone: marks.get(k) })} selected={day ? [day] : []} onPressDay={onDay} />
@@ -78,16 +93,6 @@ export function CalendarScreen({ route }) {
         </Section>
       ) : <T variant="caption" tone="subtle" className="mx-4 mt-4">Tap a day to see bookings and blocks.</T>}
 
-      <Sheet visible={sheet} onClose={() => setSheet(false)} title="Block dates" footer={<Button title="Block these dates" block disabled={!block.startAt || !block.endAt || block.endAt <= block.startAt} loading={add.isPending} onPress={() => add.mutate()} />}>
-        <View className="px-5 pb-3">
-          <Field label="From" value={block.startAt ? dateTime(block.startAt) : ''} placeholder="Select start" onPress={() => pick(block.startAt || new Date(), new Date(), (d) => setBlock((b) => ({ ...b, startAt: d, endAt: b.endAt && b.endAt > d ? b.endAt : new Date(d.getTime() + 86400000) })))} />
-          <Field label="Until" value={block.endAt ? dateTime(block.endAt) : ''} placeholder="Select end" onPress={() => pick(block.endAt || block.startAt || new Date(), block.startAt || new Date(), (d) => setBlock((b) => ({ ...b, endAt: d })))} />
-          <View className="mb-3 flex-row">{[['personal', 'Personal use'], ['maintenance', 'Maintenance'], ['other', 'Other']].map(([k, l]) => <Chip key={k} label={l} selected={block.reason === k} onPress={() => setBlock((b) => ({ ...b, reason: k }))} />)}</View>
-          <Field label="Note (optional)" value={block.note} onChangeText={(t) => setBlock((b) => ({ ...b, note: t.slice(0, 200) }))} />
-          <Notice tone="info">You can’t block dates that already have a booking.</Notice>
-        </View>
-      </Sheet>
-      <Confirm visible={!!removing} title="Remove this block?" message="The car becomes bookable for these dates again." confirmLabel="Remove" onCancel={() => setRemoving(null)} onConfirm={() => del.mutate(removing)} loading={del.isPending} />
     </Screen>
   );
 }

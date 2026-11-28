@@ -88,7 +88,17 @@ export function BookingDetailScreen({ route, navigation }) {
   }
 
   return (
-    <Screen header={<Header title={b.vehicle.title} subtitle={`Ref ${b.ref}`} />} footer={footer} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen header={<Header title={b.vehicle.title} subtitle={`Ref ${b.ref}`} />} footer={footer} refreshing={q.isRefetching} onRefresh={q.refetch}
+      overlay={(
+        <Sheet visible={rejectOpen} onClose={() => setRejectOpen(false)} title="Decline this request?" footer={<Button title="Decline and refund renter" variant="danger" block loading={decide.isPending} disabled={reason === 'Other' && other.trim().length < 3} onPress={() => decide.mutate({ decision: 'reject', reason: reason === 'Other' ? other.trim() : reason })} />}>
+          <View className="px-5 pb-3">
+            <T variant="bodySm" tone="muted" className="mb-3">The renter gets a full refund. Frequent declines lower your listing’s ranking.</T>
+            <View className="flex-row flex-wrap">{REJECT_REASONS.map((r) => <Chip key={r} label={r} className="mb-2" selected={reason === r} onPress={() => setReason(r)} />)}</View>
+            {reason === 'Other' ? <Field label="Reason" value={other} onChangeText={setOther} className={cn('mt-2')} /> : null}
+          </View>
+        </Sheet>
+      )}
+    >
       <Panel className="mt-4">
         <View className="flex-row items-center justify-between">
           <Pill label={s.label} tone={s.tone} />
@@ -183,13 +193,6 @@ export function BookingDetailScreen({ route, navigation }) {
         <Panel padded={false}><ListItem icon={MessageSquare} title="Contact support about this booking" last onPress={() => navigation.navigate('NewTicket', { bookingId: id, ref: b.ref })} /></Panel>
       </Section>
 
-      <Sheet visible={rejectOpen} onClose={() => setRejectOpen(false)} title="Decline this request?" footer={<Button title="Decline and refund renter" variant="danger" block loading={decide.isPending} disabled={reason === 'Other' && other.trim().length < 3} onPress={() => decide.mutate({ decision: 'reject', reason: reason === 'Other' ? other.trim() : reason })} />}>
-        <View className="px-5 pb-3">
-          <T variant="bodySm" tone="muted" className="mb-3">The renter gets a full refund. Frequent declines lower your listing’s ranking.</T>
-          <View className="flex-row flex-wrap">{REJECT_REASONS.map((r) => <Chip key={r} label={r} className="mb-2" selected={reason === r} onPress={() => setReason(r)} />)}</View>
-          {reason === 'Other' ? <Field label="Reason" value={other} onChangeText={setOther} className={cn('mt-2')} /> : null}
-        </View>
-      </Sheet>
       {b.status === 'cancelled' && b.cancellation ? <Pressable className="mx-4 mt-4"><T variant="caption" tone="subtle">Cancelled {dateTime(b.cancellation.at)} · {b.cancellation.reason}</T></Pressable> : null}
     </Screen>
   );

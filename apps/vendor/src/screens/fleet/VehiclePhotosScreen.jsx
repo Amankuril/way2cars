@@ -31,7 +31,13 @@ export function VehiclePhotosScreen({ route, navigation }) {
   if (!items) return <Screen header={<Header title="Photos" />} scroll={false}><Loading /></Screen>;
   const changed = JSON.stringify(items.map((p) => p.fileId)) !== JSON.stringify((q.data?.photoFiles || []).map((p) => String(p.fileId)));
   return (
-    <Screen header={<Header title="Photos" subtitle={`${items.length} of 15`} />} footer={<Button title="Save photos" size="lg" block disabled={!changed || items.length < 1 || uploader.busy} loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Screen header={<Header title="Photos" subtitle={`${items.length} of 15`} />} footer={<Button title="Save photos" size="lg" block disabled={!changed || items.length < 1 || uploader.busy} loading={save.isPending} onPress={() => save.mutate()} />}
+      overlay={(
+        <>
+          <SourceChooser visible={chooser} onClose={() => setChooser(false)} onPick={add} />
+        </>
+      )}
+    >
       <Notice tone="info" className="mx-4 mt-4">Add at least 4 clear photos: front, back, both sides and the interior. Landscape, daylight, no people or number-plate edits. The first photo is your cover.</Notice>
       <View className="mt-4 flex-row flex-wrap px-2.5">
         {items.map((p, i) => (
@@ -62,7 +68,6 @@ export function VehiclePhotosScreen({ route, navigation }) {
           </View>
         ) : null}
       </View>
-      <SourceChooser visible={chooser} onClose={() => setChooser(false)} onPick={add} />
     </Screen>
   );
 }

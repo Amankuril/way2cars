@@ -14,7 +14,13 @@ export function AccountScreen({ navigation }) {
   const kyc = KYC_STATUS[account?.kyc?.status || 'not_submitted'];
   const st = VENDOR_STATUS[account?.status];
   return (
-    <Screen edges={['top']}>
+    <Screen edges={['top']}
+      overlay={(
+        <>
+          <Confirm visible={confirm} title="Sign out?" confirmLabel="Sign out" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); signOut(); }} />
+        </>
+      )}
+    >
       <View className="flex-row items-center px-4 pb-2 pt-5">
         <Avatar name={account?.name} size={56} />
         <View className="ml-4 flex-1">
@@ -51,7 +57,6 @@ export function AccountScreen({ navigation }) {
         <Panel padded={false}><ListItem icon={LogOut} title="Sign out" chevron={false} last onPress={() => setConfirm(true)} /></Panel>
         <T variant="caption" tone="subtle" className="mt-4 text-center">WAY2CARS Host · v1.0.0{ENV.env !== 'production' ? ` · ${ENV.env}` : ''}</T>
       </Section>
-      <Confirm visible={confirm} title="Sign out?" confirmLabel="Sign out" onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); signOut(); }} />
     </Screen>
   );
 }

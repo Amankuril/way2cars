@@ -18,7 +18,13 @@ export function DeleteAccountScreen() {
   const [asking, setAsking] = useState(false);
   const del = useMutation({ mutationFn: () => api.del('/api/v1/user/me', { confirm: 'DELETE' }), onSuccess: () => signOut() });
   return (
-    <Screen header={<Header title="Delete account" />} footer={<Button title="Permanently delete my account" variant="danger" block size="lg" disabled={confirm !== 'DELETE'} loading={del.isPending} onPress={() => setAsking(true)} />}>
+    <Screen header={<Header title="Delete account" />} footer={<Button title="Permanently delete my account" variant="danger" block size="lg" disabled={confirm !== 'DELETE'} loading={del.isPending} onPress={() => setAsking(true)} />}
+      overlay={(
+        <>
+          <Confirm visible={asking} tone="danger" title="Delete your account?" message="This can’t be undone. Your profile, saved addresses and wallet credit will be removed." confirmLabel="Delete" loading={del.isPending} onCancel={() => setAsking(false)} onConfirm={() => del.mutate(undefined, { onSettled: () => setAsking(false) })} />
+        </>
+      )}
+    >
       <FadeInView className="items-center px-6 pt-6">
         <IconTile icon={UserX} tone="danger" size={64} />
         <T variant="title" className="mt-4 text-center">We’re sorry to see you go</T>
@@ -48,7 +54,6 @@ export function DeleteAccountScreen() {
         <Field className="mt-5" label='Type DELETE to confirm' value={confirm} onChangeText={setConfirm} autoCapitalize="characters" error={del.error?.message} />
       </FadeInView>
 
-      <Confirm visible={asking} tone="danger" title="Delete your account?" message="This can’t be undone. Your profile, saved addresses and wallet credit will be removed." confirmLabel="Delete" loading={del.isPending} onCancel={() => setAsking(false)} onConfirm={() => del.mutate(undefined, { onSettled: () => setAsking(false) })} />
     </Screen>
   );
 }

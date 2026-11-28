@@ -49,7 +49,13 @@ export function VehicleDocumentsScreen({ route, navigation }) {
   });
 
   return (
-    <Screen header={<Header title="Documents" />} footer={<Button title="Save documents" size="lg" block disabled={!newKeys.length || invalid || uploader.busy} loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Screen header={<Header title="Documents" />} footer={<Button title="Save documents" size="lg" block disabled={!newKeys.length || invalid || uploader.busy} loading={save.isPending} onPress={() => save.mutate()} />}
+      overlay={(
+        <>
+          <SourceChooser visible={!!chooser} onClose={() => setChooser(null)} onPick={(source) => chooser && uploader.take(chooser, 'vehicle_document', { source })} />
+        </>
+      )}
+    >
       <T variant="caption" tone="subtle" className="mx-4 mt-4">Documents are private — only our verification team sees them. Updating documents on a live car sends it for a quick re-review.</T>
       {DOCS.filter((d) => d.key !== 'puc' || q.data?.fuelType !== 'electric').map((d) => {
         const cur = existing[d.key];
@@ -84,7 +90,6 @@ export function VehicleDocumentsScreen({ route, navigation }) {
           </Section>
         );
       })}
-      <SourceChooser visible={!!chooser} onClose={() => setChooser(null)} onPick={(source) => chooser && uploader.take(chooser, 'vehicle_document', { source })} />
     </Screen>
   );
 }

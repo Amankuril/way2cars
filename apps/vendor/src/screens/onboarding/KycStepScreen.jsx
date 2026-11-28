@@ -65,7 +65,13 @@ export function KycStepScreen({ navigation }) {
   };
   const today = new Date();
   return (
-    <Screen header={<Header title="Identity verification" />} footer={<Button title="Submit documents" size="lg" block loading={submitting} disabled={uploader.busy} onPress={submit} />}>
+    <Screen header={<Header title="Identity verification" />} footer={<Button title="Submit documents" size="lg" block loading={submitting} disabled={uploader.busy} onPress={submit} />}
+      overlay={(
+        <>
+          <SourceChooser visible={!!chooser} onClose={() => setChooser(null)} onPick={(source) => chooser && uploader.take(chooser.key, chooser.purpose, { source })} />
+        </>
+      )}
+    >
       {st === 'rejected' ? <Notice tone="danger" title="Please re-submit" className="mx-4 mt-4">{status.data.rejectionReason}</Notice> : <Notice tone="info" className="mx-4 mt-4">Documents are encrypted and seen only by our verification team. Aadhaar: only the last 4 digits are stored.</Notice>}
       <Section title="Government ID">
         <Panel>
@@ -87,7 +93,6 @@ export function KycStepScreen({ navigation }) {
           <T variant="caption" tone="subtle">Face the camera in good light.</T>
         </Panel>
       </Section>
-      <SourceChooser visible={!!chooser} onClose={() => setChooser(null)} onPick={(source) => chooser && uploader.take(chooser.key, chooser.purpose, { source })} />
     </Screen>
   );
 }

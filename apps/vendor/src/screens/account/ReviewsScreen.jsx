@@ -25,7 +25,15 @@ export function ReviewsScreen() {
   });
   const items = q.data?.pages.flatMap((p) => p.data) || [];
   return (
-    <Screen scroll={false} header={<Header title="Reviews" />}>
+    <Screen scroll={false} header={<Header title="Reviews" />}
+      overlay={(
+        <>
+          <Sheet visible={!!replying} onClose={() => setReplying(null)} title="Reply publicly" footer={<Button title="Post reply" block disabled={text.trim().length < 2} loading={reply.isPending} onPress={() => reply.mutate()} />}>
+            <View className="px-5 pb-3"><Field multiline value={text} onChangeText={(t) => setText(t.slice(0, 500))} placeholder="Thank the renter or address their feedback" hint="You can reply once to each review." /></View>
+          </Sheet>
+        </>
+      )}
+    >
       {q.isLoading ? <Loading /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <FlatList data={items} keyExtractor={(r) => r.id} contentContainerClassName="py-2" onEndReached={() => q.hasNextPage && q.fetchNextPage()}
           renderItem={({ item: r }) => (
@@ -43,9 +51,6 @@ export function ReviewsScreen() {
           )}
           ListEmptyComponent={<EmptyState icon={MessageSquareQuote} title="No reviews yet" message="Renters can review you after completed trips." />} />
       )}
-      <Sheet visible={!!replying} onClose={() => setReplying(null)} title="Reply publicly" footer={<Button title="Post reply" block disabled={text.trim().length < 2} loading={reply.isPending} onPress={() => reply.mutate()} />}>
-        <View className="px-5 pb-3"><Field multiline value={text} onChangeText={(t) => setText(t.slice(0, 500))} placeholder="Thank the renter or address their feedback" hint="You can reply once to each review." /></View>
-      </Sheet>
     </Screen>
   );
 }

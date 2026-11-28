@@ -11,8 +11,10 @@ import { colors, gradients, shadows } from '../theme/tokens';
  * Screen shell: safe area, status bar, optional scroll + keyboard handling + pull to refresh.
  * `tone="hero"`: the screen starts with a <HeroHeader> — the status-bar area turns navy with light icons.
  * The footer is a sticky action bar with a soft upward shadow.
+ * `overlay`: modals (Sheet, Confirm, pickers). Rendered outside the scroll view and footer: a Modal nested in
+ * there is laid out taller than the screen on Android (Fabric), which pushes bottom sheets partly off-screen.
  */
-export function Screen({ children, scroll = true, header, footer, refreshing, onRefresh, bg = 'canvas', tone, edges = ['top', 'bottom'], contentClassName, keyboardShouldPersistTaps = 'handled', scrollRef, testID }) {
+export function Screen({ children, scroll = true, header, footer, overlay, refreshing, onRefresh, bg = 'canvas', tone, edges = ['top', 'bottom'], contentClassName, keyboardShouldPersistTaps = 'handled', scrollRef, testID }) {
   const hero = tone === 'hero';
   const body = scroll ? (
     <ScrollView
@@ -36,6 +38,7 @@ export function Screen({ children, scroll = true, header, footer, refreshing, on
         {body}
         {footer ? <View className="bg-surface px-4 pb-3 pt-3" style={{ boxShadow: shadows.bar }}>{footer}</View> : null}
       </KeyboardAvoidingView>
+      {overlay}
     </>
   );
   if (hero) {

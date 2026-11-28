@@ -33,7 +33,16 @@ export function AddressFormScreen({ route, navigation }) {
   const del = useMutation({ mutationFn: () => api.del(`/api/v1/user/me/addresses/${existing.id}`), onSuccess: done, onError: (e) => toast(e.message, 'danger') });
 
   return (
-    <Screen header={<Header title={existing ? 'Edit address' : 'Add address'} />} footer={<Button title="Save address" block size="lg" loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Screen
+      header={<Header title={existing ? 'Edit address' : 'Add address'} />}
+      footer={<Button title="Save address" block size="lg" loading={save.isPending} onPress={() => save.mutate()} />}
+      overlay={(
+        <>
+          <AddressPicker visible={picker} onClose={() => setPicker(false)} onSelect={(p) => setF((x) => ({ ...x, lat: p.lat, lng: p.lng, line2: x.line2 || p.address.split(',').slice(0, 2).join(',').trim() }))} />
+          <Confirm visible={confirmDel} title="Delete this address?" confirmLabel="Delete" tone="danger" loading={del.isPending} onCancel={() => setConfirmDel(false)} onConfirm={() => del.mutate()} />
+        </>
+      )}
+    >
       <FadeInView className="mx-4 mt-4">
         <Card className="flex-row items-center p-3.5">
           <IconTile icon={f.lat ? MapPinCheck : MapPin} tone={f.lat ? 'success' : 'brand'} size={44} />
@@ -71,8 +80,6 @@ export function AddressFormScreen({ route, navigation }) {
         </Card>
         {existing ? <Button title="Delete address" variant="dangerGhost" className="mt-4 self-start" onPress={() => setConfirmDel(true)} /> : null}
       </FadeInView>
-      <AddressPicker visible={picker} onClose={() => setPicker(false)} onSelect={(p) => setF((x) => ({ ...x, lat: p.lat, lng: p.lng, line2: x.line2 || p.address.split(',').slice(0, 2).join(',').trim() }))} />
-      <Confirm visible={confirmDel} title="Delete this address?" confirmLabel="Delete" tone="danger" loading={del.isPending} onCancel={() => setConfirmDel(false)} onConfirm={() => del.mutate()} />
     </Screen>
   );
 }

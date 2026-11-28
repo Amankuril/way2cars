@@ -34,25 +34,30 @@ export function PricingCalendarScreen({ route }) {
   const toggle = (k) => setSelected((s) => (s.includes(k) ? s.filter((x) => x !== k) : [...s, k]));
 
   return (
-    <Screen header={<Header title="Pricing calendar" subtitle={title} />} footer={<Button title={selected.length ? `Set price for ${selected.length} date${selected.length > 1 ? 's' : ''}` : 'Select dates'} block disabled={!selected.length} onPress={() => setSheet(true)} />}>
+    <Screen header={<Header title="Pricing calendar" subtitle={title} />} footer={<Button title={selected.length ? `Set price for ${selected.length} date${selected.length > 1 ? 's' : ''}` : 'Select dates'} block disabled={!selected.length} onPress={() => setSheet(true)} />}
+      overlay={(
+        <>
+          <Sheet visible={sheet} onClose={() => setSheet(false)} title="Special price" footer={
+            <View className="flex-row">
+              {selected.some((d) => overrides.has(d)) ? <Button title="Reset to regular" variant="secondary" className="mr-3 flex-1" loading={clear.isPending} onPress={() => clear.mutate()} /> : null}
+              <Button title="Save price" className="flex-1" disabled={!(Number(price) >= 100)} loading={save.isPending} onPress={() => save.mutate()} />
+            </View>
+          }>
+            <View className="px-5 pb-3">
+              <T variant="bodySm" tone="muted" className="mb-3">{selected.length} date{selected.length > 1 ? 's' : ''} selected: {selected.slice().sort().slice(0, 6).join(', ')}{selected.length > 6 ? '…' : ''}</T>
+              <Field label="Day rate (₹)" value={price} onChangeText={(t) => setPrice(t.replace(/\D/g, ''))} keyboardType="number-pad" placeholder={String(dailyPaise / 100)} />
+              <Notice tone="info">Bookings already made keep the price they were booked at.</Notice>
+            </View>
+          </Sheet>
+        </>
+      )}
+    >
       <T variant="bodySm" tone="muted" className="mx-4 mb-3 mt-4">Regular day rate: {money(dailyPaise)}. Special prices replace the regular and weekend rate on those dates; hourly rates scale automatically.</T>
       {q.isLoading ? <Loading full={false} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
         <MonthGrid month={month} onMonthChange={(m) => { setMonth(m); setSelected([]); }} disablePast selected={selected} onPressDay={toggle}
           decorate={(k) => (overrides.has(k) ? { tone: 'priced', label: `₹${Math.round(overrides.get(k).dailyPaise / 100)}` } : {})} />
       )}
       <Legend items={[['bg-accent-50', 'Special price'], ['bg-brand-500', 'Selected']]} />
-      <Sheet visible={sheet} onClose={() => setSheet(false)} title="Special price" footer={
-        <View className="flex-row">
-          {selected.some((d) => overrides.has(d)) ? <Button title="Reset to regular" variant="secondary" className="mr-3 flex-1" loading={clear.isPending} onPress={() => clear.mutate()} /> : null}
-          <Button title="Save price" className="flex-1" disabled={!(Number(price) >= 100)} loading={save.isPending} onPress={() => save.mutate()} />
-        </View>
-      }>
-        <View className="px-5 pb-3">
-          <T variant="bodySm" tone="muted" className="mb-3">{selected.length} date{selected.length > 1 ? 's' : ''} selected: {selected.slice().sort().slice(0, 6).join(', ')}{selected.length > 6 ? '…' : ''}</T>
-          <Field label="Day rate (₹)" value={price} onChangeText={(t) => setPrice(t.replace(/\D/g, ''))} keyboardType="number-pad" placeholder={String(dailyPaise / 100)} />
-          <Notice tone="info">Bookings already made keep the price they were booked at.</Notice>
-        </View>
-      </Sheet>
     </Screen>
   );
 }

@@ -85,7 +85,32 @@ export function VehicleFormScreen({ route, navigation }) {
   const ready = f.cityId && f.brandId && f.categoryId && f.model.trim() && f.registrationNumber.trim().length >= 6 && f.location && Number(f.hourly) > 0 && Number(f.daily) > 0;
 
   return (
-    <Screen header={<Header title={editId ? 'Edit car' : 'Add a car'} />} footer={<Button title={editId ? 'Save changes' : 'Save and continue'} size="lg" block disabled={!ready} loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Screen header={<Header title={editId ? 'Edit car' : 'Add a car'} />} footer={<Button title={editId ? 'Save changes' : 'Save and continue'} size="lg" block disabled={!ready} loading={save.isPending} onPress={() => save.mutate()} />}
+      overlay={(
+        <>
+          <Sheet visible={sheet === 'brand'} onClose={() => setSheet(null)} title="Brand">
+            <View className="px-5"><Field placeholder="Search brands" value={brandQ} onChangeText={setBrandQ} /></View>
+            <FlatList style={{ maxHeight: 360 }} data={brandList} keyExtractor={(b) => b.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => (
+              <Pressable onPress={() => { if (item.id !== f.brandId) setF((x) => ({ ...x, modelId: null, model: '', variant: '' })); set('brandId')(item.id); setSheet(null); }} className="px-5 py-3.5 active:bg-ink-50"><T variant="body" className={f.brandId === item.id ? 'font-bold text-brand-700' : ''}>{item.name}</T></Pressable>
+            )} />
+          </Sheet>
+          <Sheet visible={sheet === 'model'} onClose={() => setSheet(null)} title="Model">
+            <FlatList style={{ maxHeight: 360 }} data={models.data || []} keyExtractor={(m) => m.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => (
+              <Pressable onPress={() => pickModel(item)} className="px-5 py-3.5 active:bg-ink-50"><T variant="body" className={f.modelId === item.id ? 'font-bold text-brand-700' : ''}>{item.name}</T></Pressable>
+            )} />
+          </Sheet>
+          <Sheet visible={sheet === 'variant'} onClose={() => setSheet(null)} title="Variant">
+            <FlatList style={{ maxHeight: 360 }} data={chosenModel?.variants || []} keyExtractor={(v) => v.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => (
+              <Pressable onPress={() => pickVariant(item)} className="px-5 py-3.5 active:bg-ink-50"><T variant="body" className={f.variant === item.name ? 'font-bold text-brand-700' : ''}>{item.name}</T>{[FUEL[item.fuelType], TRANSMISSION[item.transmission], item.seats ? `${item.seats} seats` : null].filter(Boolean).length ? <T variant="caption" tone="subtle">{[FUEL[item.fuelType], TRANSMISSION[item.transmission], item.seats ? `${item.seats} seats` : null].filter(Boolean).join(' · ')}</T> : null}</Pressable>
+            )} />
+          </Sheet>
+          <Sheet visible={sheet === 'year'} onClose={() => setSheet(null)} title="Model year">
+            <View className="flex-row flex-wrap px-5 pb-4">{YEARS.map((y) => <Chip key={y} label={String(y)} className="mb-2" selected={f.year === y} onPress={() => { set('year')(y); setSheet(null); }} />)}</View>
+          </Sheet>
+          <PlaceSearchSheet visible={sheet === 'place'} onClose={() => setSheet(null)} title="Pickup address" allowCurrentLocation onSelect={(p) => setF((x) => ({ ...x, location: p, pincode: x.pincode || p.pincode || '', area: x.area || (p.address || '').split(',').slice(-4, -3)[0]?.trim() || '' }))} />
+        </>
+      )}
+    >
       {editId && existing.data?.approval?.status === 'approved' ? <Notice tone="warning" className="mx-4 mt-4">Changing brand, model, year, registration, fuel, transmission, seats, city or location sends the car for re-review (it’s hidden until approved).</Notice> : null}
 
       <Section title="The car" first={!editId}>
@@ -168,26 +193,6 @@ export function VehicleFormScreen({ route, navigation }) {
         <View className="px-4"><Field multiline value={f.description} onChangeText={(t) => set('description')(t.slice(0, 1500))} placeholder="Condition, recent service, anything renters should know" /></View>
       </Section>
 
-      <Sheet visible={sheet === 'brand'} onClose={() => setSheet(null)} title="Brand">
-        <View className="px-5"><Field placeholder="Search brands" value={brandQ} onChangeText={setBrandQ} /></View>
-        <FlatList style={{ maxHeight: 360 }} data={brandList} keyExtractor={(b) => b.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => (
-          <Pressable onPress={() => { if (item.id !== f.brandId) setF((x) => ({ ...x, modelId: null, model: '', variant: '' })); set('brandId')(item.id); setSheet(null); }} className="px-5 py-3.5 active:bg-ink-50"><T variant="body" className={f.brandId === item.id ? 'font-bold text-brand-700' : ''}>{item.name}</T></Pressable>
-        )} />
-      </Sheet>
-      <Sheet visible={sheet === 'model'} onClose={() => setSheet(null)} title="Model">
-        <FlatList style={{ maxHeight: 360 }} data={models.data || []} keyExtractor={(m) => m.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => (
-          <Pressable onPress={() => pickModel(item)} className="px-5 py-3.5 active:bg-ink-50"><T variant="body" className={f.modelId === item.id ? 'font-bold text-brand-700' : ''}>{item.name}</T></Pressable>
-        )} />
-      </Sheet>
-      <Sheet visible={sheet === 'variant'} onClose={() => setSheet(null)} title="Variant">
-        <FlatList style={{ maxHeight: 360 }} data={chosenModel?.variants || []} keyExtractor={(v) => v.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => (
-          <Pressable onPress={() => pickVariant(item)} className="px-5 py-3.5 active:bg-ink-50"><T variant="body" className={f.variant === item.name ? 'font-bold text-brand-700' : ''}>{item.name}</T>{[FUEL[item.fuelType], TRANSMISSION[item.transmission], item.seats ? `${item.seats} seats` : null].filter(Boolean).length ? <T variant="caption" tone="subtle">{[FUEL[item.fuelType], TRANSMISSION[item.transmission], item.seats ? `${item.seats} seats` : null].filter(Boolean).join(' · ')}</T> : null}</Pressable>
-        )} />
-      </Sheet>
-      <Sheet visible={sheet === 'year'} onClose={() => setSheet(null)} title="Model year">
-        <View className="flex-row flex-wrap px-5 pb-4">{YEARS.map((y) => <Chip key={y} label={String(y)} className="mb-2" selected={f.year === y} onPress={() => { set('year')(y); setSheet(null); }} />)}</View>
-      </Sheet>
-      <PlaceSearchSheet visible={sheet === 'place'} onClose={() => setSheet(null)} title="Pickup address" allowCurrentLocation onSelect={(p) => setF((x) => ({ ...x, location: p, pincode: x.pincode || p.pincode || '', area: x.area || (p.address || '').split(',').slice(-4, -3)[0]?.trim() || '' }))} />
     </Screen>
   );
 }

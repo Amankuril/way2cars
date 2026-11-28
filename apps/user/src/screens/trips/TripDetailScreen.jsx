@@ -217,7 +217,63 @@ export function TripDetailScreen({ route, navigation }) {
   const next = () => ++section;
 
   return (
-    <Screen tone="hero" footer={primary} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen tone="hero" footer={primary} refreshing={q.isRefetching} onRefresh={q.refetch}
+      overlay={(
+        <>
+          <Sheet visible={sheet === 'cancel'} onClose={() => setSheet(null)} title="Cancel this booking?" footer={
+            <View className="flex-row">
+              <Button title="Keep booking" variant="secondary" className="mr-3 flex-1" onPress={() => setSheet(null)} />
+              <Button title="Cancel booking" variant="danger" className="flex-1" loading={cancel.isPending} onPress={() => cancel.mutate()} />
+            </View>
+          }>
+            <View className="px-5 pb-2">
+              {preview.isLoading ? (
+                <View className="mb-4 rounded-2xl bg-ink-50 p-4"><Skeleton className="h-4 w-3/4 bg-ink-200" /><Skeleton className="mt-3 h-3 w-1/2 bg-ink-200" /></View>
+              ) : preview.data ? (
+                <View className="mb-4 rounded-2xl bg-ink-50 p-4">
+                  <KeyValue label="Refund to your payment method" value={money(preview.data.refundToSourcePaise)} strong tone="success" />
+                  {preview.data.refundToWalletPaise ? <KeyValue label="Back to wallet" value={money(preview.data.refundToWalletPaise)} /> : null}
+                  {preview.data.cancellationFeePaise ? <KeyValue label="Cancellation fee" value={money(preview.data.cancellationFeePaise)} /> : null}
+                  {preview.data.balanceWaivedPaise ? <KeyValue label="Unpaid balance (not charged)" value={money(preview.data.balanceWaivedPaise)} /> : null}
+                  <DashedDivider className="my-2.5" />
+                  <T variant="caption" tone="muted">{preview.data.refundBps === 10000 ? 'Full refund of trip charges.' : `${preview.data.refundBps / 100}% of trip charges refunded (${preview.data.hoursBeforeStart} hrs before pickup). Deposit refunded in full.`}</T>
+                </View>
+              ) : null}
+              <Field label="Reason (optional)" value={reason} onChangeText={setReason} placeholder="Help us improve" />
+            </View>
+          </Sheet>
+
+          <Sheet visible={sheet === 'extend'} onClose={() => setSheet(null)} title="Extend your trip" footer={canRequestExt ? <Button title={extendTo ? (extPolicy.requireApproval ? 'Request extension' : 'Check & pay') : 'Choose new return time'} size="lg" block loading={busy} onPress={extendTo ? extend : pickExtension} /> : <Button title="Contact support" size="lg" block variant="secondary" onPress={() => { setSheet(null); navigation.navigate('NewTicket', { bookingId: id, ref: b.ref }); }} />}>
+            <View className="px-5 pb-3">
+              {!canRequestExt && !(requestedExt || pendingExt || dueExt) ? (
+                <Notice tone="warning" title="Too late to extend in the app" className="mb-3">Extensions must be requested at least {extPolicy.minHoursBeforeEnd} hours before your return time ({dateTime(extCutoff)}). Contact support — or return on time to avoid late charges.</Notice>
+              ) : null}
+              {requestedExt || pendingExt || dueExt ? <Notice tone="info" title="You already have an extension in progress" className="mb-3">Check the notice on your trip page.</Notice> : null}
+              <View className="flex-row items-center rounded-2xl bg-ink-50 px-3.5 py-3">
+                <IconTile icon={Flag} tone="neutral" size={40} />
+                <View className="ml-3 flex-1">
+                  <T variant="caption" tone="subtle">Current return</T>
+                  <T variant="body" className="font-bold">{dateTime(b.endAt)}</T>
+                </View>
+              </View>
+              <PressableScale onPress={pickExtension} accessibilityRole="button" className={cn('mt-3 flex-row items-center rounded-2xl border-2 px-3.5 py-3', extendTo ? 'border-brand-500 bg-brand-50' : 'border-dashed border-brand-300 bg-surface')}>
+                <IconTile icon={Clock} tone="brand" size={40} />
+                <View className="ml-3 flex-1">
+                  <T variant="caption" tone="subtle">{extendTo ? 'New return' : 'Extend until'}</T>
+                  <T variant="body" className={cn('font-bold', !extendTo && 'text-brand-700')}>{extendTo ? dateTime(extendTo) : 'Pick a new return time'}</T>
+                </View>
+                <T variant="label" tone="brand">Change</T>
+              </PressableScale>
+              <T variant="caption" tone="subtle" className="mt-3">{extPolicy.requireApproval ? 'Our team checks the car is free and approves your request; then you pay only for the extra time (plus GST).' : 'We’ll check the car is free, then you pay only for the extra time (plus GST).'} Extra kilometres are added pro rata. Request at least {extPolicy.minHoursBeforeEnd} hours before your return time.</T>
+              <View className="mt-3 flex-row items-start rounded-2xl bg-warning-50 px-3.5 py-3">
+                <Hourglass size={16} color={colors.warning[700]} />
+                <T variant="caption" className="ml-2 flex-1 text-warning-700">Late returns without an extension are charged {lateHourly ? `${money(lateHourly)} per hour` : 'by the hour'}{config.data?.trip?.lateGraceMinutes ? ` after a ${config.data.trip.lateGraceMinutes}-minute grace period` : ''}, taken from your deposit.</T>
+              </View>
+            </View>
+          </Sheet>
+        </>
+      )}
+    >
       <HeroHeader eyebrow={`Ref ${b.ref}`} title={b.vehicle.title} className="pb-20">
         <View className="mt-3 flex-row flex-wrap items-center">
           <Pill label={s.label} tone={s.tone} className="mr-2" />
@@ -436,57 +492,6 @@ export function TripDetailScreen({ route, navigation }) {
         </View>
       ) : null}
 
-      <Sheet visible={sheet === 'cancel'} onClose={() => setSheet(null)} title="Cancel this booking?" footer={
-        <View className="flex-row">
-          <Button title="Keep booking" variant="secondary" className="mr-3 flex-1" onPress={() => setSheet(null)} />
-          <Button title="Cancel booking" variant="danger" className="flex-1" loading={cancel.isPending} onPress={() => cancel.mutate()} />
-        </View>
-      }>
-        <View className="px-5 pb-2">
-          {preview.isLoading ? (
-            <View className="mb-4 rounded-2xl bg-ink-50 p-4"><Skeleton className="h-4 w-3/4 bg-ink-200" /><Skeleton className="mt-3 h-3 w-1/2 bg-ink-200" /></View>
-          ) : preview.data ? (
-            <View className="mb-4 rounded-2xl bg-ink-50 p-4">
-              <KeyValue label="Refund to your payment method" value={money(preview.data.refundToSourcePaise)} strong tone="success" />
-              {preview.data.refundToWalletPaise ? <KeyValue label="Back to wallet" value={money(preview.data.refundToWalletPaise)} /> : null}
-              {preview.data.cancellationFeePaise ? <KeyValue label="Cancellation fee" value={money(preview.data.cancellationFeePaise)} /> : null}
-              {preview.data.balanceWaivedPaise ? <KeyValue label="Unpaid balance (not charged)" value={money(preview.data.balanceWaivedPaise)} /> : null}
-              <DashedDivider className="my-2.5" />
-              <T variant="caption" tone="muted">{preview.data.refundBps === 10000 ? 'Full refund of trip charges.' : `${preview.data.refundBps / 100}% of trip charges refunded (${preview.data.hoursBeforeStart} hrs before pickup). Deposit refunded in full.`}</T>
-            </View>
-          ) : null}
-          <Field label="Reason (optional)" value={reason} onChangeText={setReason} placeholder="Help us improve" />
-        </View>
-      </Sheet>
-
-      <Sheet visible={sheet === 'extend'} onClose={() => setSheet(null)} title="Extend your trip" footer={canRequestExt ? <Button title={extendTo ? (extPolicy.requireApproval ? 'Request extension' : 'Check & pay') : 'Choose new return time'} size="lg" block loading={busy} onPress={extendTo ? extend : pickExtension} /> : <Button title="Contact support" size="lg" block variant="secondary" onPress={() => { setSheet(null); navigation.navigate('NewTicket', { bookingId: id, ref: b.ref }); }} />}>
-        <View className="px-5 pb-3">
-          {!canRequestExt && !(requestedExt || pendingExt || dueExt) ? (
-            <Notice tone="warning" title="Too late to extend in the app" className="mb-3">Extensions must be requested at least {extPolicy.minHoursBeforeEnd} hours before your return time ({dateTime(extCutoff)}). Contact support — or return on time to avoid late charges.</Notice>
-          ) : null}
-          {requestedExt || pendingExt || dueExt ? <Notice tone="info" title="You already have an extension in progress" className="mb-3">Check the notice on your trip page.</Notice> : null}
-          <View className="flex-row items-center rounded-2xl bg-ink-50 px-3.5 py-3">
-            <IconTile icon={Flag} tone="neutral" size={40} />
-            <View className="ml-3 flex-1">
-              <T variant="caption" tone="subtle">Current return</T>
-              <T variant="body" className="font-bold">{dateTime(b.endAt)}</T>
-            </View>
-          </View>
-          <PressableScale onPress={pickExtension} accessibilityRole="button" className={cn('mt-3 flex-row items-center rounded-2xl border-2 px-3.5 py-3', extendTo ? 'border-brand-500 bg-brand-50' : 'border-dashed border-brand-300 bg-surface')}>
-            <IconTile icon={Clock} tone="brand" size={40} />
-            <View className="ml-3 flex-1">
-              <T variant="caption" tone="subtle">{extendTo ? 'New return' : 'Extend until'}</T>
-              <T variant="body" className={cn('font-bold', !extendTo && 'text-brand-700')}>{extendTo ? dateTime(extendTo) : 'Pick a new return time'}</T>
-            </View>
-            <T variant="label" tone="brand">Change</T>
-          </PressableScale>
-          <T variant="caption" tone="subtle" className="mt-3">{extPolicy.requireApproval ? 'Our team checks the car is free and approves your request; then you pay only for the extra time (plus GST).' : 'We’ll check the car is free, then you pay only for the extra time (plus GST).'} Extra kilometres are added pro rata. Request at least {extPolicy.minHoursBeforeEnd} hours before your return time.</T>
-          <View className="mt-3 flex-row items-start rounded-2xl bg-warning-50 px-3.5 py-3">
-            <Hourglass size={16} color={colors.warning[700]} />
-            <T variant="caption" className="ml-2 flex-1 text-warning-700">Late returns without an extension are charged {lateHourly ? `${money(lateHourly)} per hour` : 'by the hour'}{config.data?.trip?.lateGraceMinutes ? ` after a ${config.data.trip.lateGraceMinutes}-minute grace period` : ''}, taken from your deposit.</T>
-          </View>
-        </View>
-      </Sheet>
     </Screen>
   );
 }

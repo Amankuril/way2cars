@@ -29,7 +29,13 @@ export function AccountScreen({ navigation }) {
   const go = (name, params) => () => navigation.navigate(name, params);
 
   return (
-    <Screen tone="hero" edges={['top']}>
+    <Screen tone="hero" edges={['top']}
+      overlay={(
+        <>
+          <Confirm visible={confirmOut} title="Sign out?" message="You’ll need a verification code to sign in again." confirmLabel="Sign out" onCancel={() => setConfirmOut(false)} onConfirm={() => { setConfirmOut(false); signOut(); }} />
+        </>
+      )}
+    >
       <HeroHeader back={false} compact title="Account">
         <View className="mt-2 flex-row items-center pb-12">
           <View className="rounded-full border-2 border-white/40 p-0.5"><Avatar name={account?.name} size={60} /></View>
@@ -88,7 +94,6 @@ export function AccountScreen({ navigation }) {
       </Group>
       <T variant="caption" tone="subtle" className="mt-5 text-center">WAY2CARS for Android · {ENV.env === 'production' ? 'v1.0.0' : `v1.0.0 · ${ENV.env}`}</T>
 
-      <Confirm visible={confirmOut} title="Sign out?" message="You’ll need a verification code to sign in again." confirmLabel="Sign out" onCancel={() => setConfirmOut(false)} onConfirm={() => { setConfirmOut(false); signOut(); }} />
     </Screen>
   );
 }

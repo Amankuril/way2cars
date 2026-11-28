@@ -174,11 +174,10 @@ export function CheckoutScreen({ route, navigation }) {
   );
   if (!plan.hasTimes) {
     return (
-      <Screen header={<Header title="Review & pay" subtitle={v.title} />} scroll={false}>
+      <Screen header={<Header title="Review & pay" subtitle={v.title} />} scroll={false} overlay={timesSheet}>
         <FadeInView className="pt-6">
           <TripTimesPrompt message="Pick your pickup and return times to see the final price." onPress={() => setTimesOpen(true)} />
         </FadeInView>
-        {timesSheet}
       </Screen>
     );
   }
@@ -217,6 +216,11 @@ export function CheckoutScreen({ route, navigation }) {
           </View>
         </View>
       }
+      overlay={(
+        <>
+          <AddressPicker visible={pickerOpen} onClose={() => setPickerOpen(false)} onSelect={setDelivery} />
+        </>
+      )}
     >
       {/* Car summary */}
       <FadeInView className="mx-4 mt-4">
@@ -423,7 +427,6 @@ export function CheckoutScreen({ route, navigation }) {
         </T>
       </View>
 
-      <AddressPicker visible={pickerOpen} onClose={() => setPickerOpen(false)} onSelect={setDelivery} />
     </Screen>
   );
 }

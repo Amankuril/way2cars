@@ -98,6 +98,63 @@ export function SearchResultsScreen({ navigation, route }) {
           right={<IconButton icon={PencilLine} label={plan.hasTimes ? 'Change trip times' : 'Add trip dates'} tone="brand" onPress={() => setSheet('times')} className="bg-brand-50" />}
         />
       }
+      overlay={(
+        <>
+          <Sheet visible={sheet === 'sort'} onClose={() => setSheet(null)} title="Sort by">
+            <View className="pb-3">
+              {SORTS.filter((s) => s.value !== 'distance' || near).map((s) => (
+                <Pressable key={s.value} onPress={() => { setSort(s.value); setSheet(null); }} className="flex-row items-center justify-between px-5 py-3.5 active:bg-ink-50">
+                  <T variant="body" className={sort === s.value ? 'font-bold text-brand-700' : ''}>{s.label}</T>
+                  {sort === s.value ? <View className="h-2.5 w-2.5 rounded-full bg-brand-500" /> : null}
+                </Pressable>
+              ))}
+            </View>
+          </Sheet>
+
+          <Sheet
+            visible={sheet === 'filters'}
+            onClose={() => setSheet(null)}
+            title="Filters"
+            footer={
+              <View className="flex-row">
+                <Button title="Reset" variant="secondary" className="mr-3 flex-1" onPress={() => setDraft({ ...EMPTY, categoryIds: [] })} />
+                <Button title="Show cars" className="flex-[2]" onPress={() => { setFilters(draft); setSheet(null); }} />
+              </View>
+            }
+          >
+            <ScrollView className="px-5" contentContainerClassName="pb-4">
+              <T variant="label" tone="muted" className="mb-2 mt-1">Price per day</T>
+              <View className="flex-row flex-wrap">{PRICE_BANDS.map((p) => <Chip key={p.label} label={p.label} className="mb-2" selected={draft.price?.label === p.label} onPress={() => setDraft((d) => ({ ...d, price: d.price?.label === p.label ? null : p }))} />)}</View>
+              <T variant="label" tone="muted" className="mb-2 mt-4">Car type</T>
+              <View className="flex-row flex-wrap">{['hatchback', 'sedan', 'compact_suv', 'suv', 'muv'].map((b) => <Chip key={b} label={BODY_TYPE[b]} className="mb-2" selected={draft.bodyTypes.includes(b)} onPress={() => toggle('bodyTypes', b)} />)}</View>
+              <T variant="label" tone="muted" className="mb-2 mt-4">Fuel</T>
+              <View className="flex-row flex-wrap">{Object.entries(FUEL).map(([k, l]) => <Chip key={k} label={l} className="mb-2" selected={draft.fuelTypes.includes(k)} onPress={() => toggle('fuelTypes', k)} />)}</View>
+              <T variant="label" tone="muted" className="mb-2 mt-4">Transmission</T>
+              <View className="flex-row">{['manual', 'automatic'].map((t) => <Chip key={t} label={t === 'manual' ? 'Manual' : 'Automatic'} selected={draft.transmission === t} onPress={() => setDraft((d) => ({ ...d, transmission: d.transmission === t ? null : t }))} />)}</View>
+              <T variant="label" tone="muted" className="mb-2 mt-4">Seats</T>
+              <View className="flex-row">{[5, 7].map((s) => <Chip key={s} label={`${s}+ seats`} selected={draft.seatsMin === s} onPress={() => setDraft((d) => ({ ...d, seatsMin: d.seatsMin === s ? null : s }))} />)}</View>
+              <T variant="label" tone="muted" className="mb-2 mt-4">Good to have</T>
+              <View className="flex-row flex-wrap">
+                <Chip label="Luxury" className="mb-2" selected={draft.luxury} onPress={() => flag('luxury')} />
+                <Chip label="Electric" className="mb-2" selected={draft.electric} onPress={() => flag('electric')} />
+                <Chip label="Instant book" className="mb-2" selected={draft.instant} onPress={() => flag('instant')} />
+                <Chip label="Doorstep delivery" className="mb-2" selected={draft.delivery} onPress={() => flag('delivery')} />
+              </View>
+              <T variant="label" tone="muted" className="mb-2 mt-4">Host rating</T>
+              <View className="flex-row">{[4, 4.5].map((r) => <Chip key={r} label={`${r}★ & above`} selected={draft.minHostRating === r} onPress={() => setDraft((d) => ({ ...d, minHostRating: d.minHostRating === r ? null : r }))} />)}</View>
+              {brands.data?.length ? (
+                <>
+                  <T variant="label" tone="muted" className="mb-2 mt-4">Brand</T>
+                  <View className="flex-row flex-wrap">{brands.data.map((b) => <Chip key={b.id} label={b.name} className="mb-2" selected={draft.brandIds.includes(b.id)} onPress={() => toggle('brandIds', b.id)} />)}</View>
+                </>
+              ) : null}
+              <T variant="caption" tone="subtle" className="mt-3">Prices exclude taxes and the refundable deposit.</T>
+            </ScrollView>
+          </Sheet>
+
+          <TripTimesSheet visible={sheet === 'times'} onClose={() => setSheet(null)} startAt={plan.startAt} endAt={plan.endAt} minLeadMinutes={config.data?.booking?.minLeadMinutes ?? 60} minHours={config.data?.booking?.minDurationHours ?? 4} onApply={plan.setTimes} />
+        </>
+      )}
     >
       {/* Quick controls */}
       <View className="border-b border-line bg-surface py-2.5" style={{ boxShadow: shadows.card }}>
@@ -167,59 +224,6 @@ export function SearchResultsScreen({ navigation, route }) {
         />
       )}
 
-      <Sheet visible={sheet === 'sort'} onClose={() => setSheet(null)} title="Sort by">
-        <View className="pb-3">
-          {SORTS.filter((s) => s.value !== 'distance' || near).map((s) => (
-            <Pressable key={s.value} onPress={() => { setSort(s.value); setSheet(null); }} className="flex-row items-center justify-between px-5 py-3.5 active:bg-ink-50">
-              <T variant="body" className={sort === s.value ? 'font-bold text-brand-700' : ''}>{s.label}</T>
-              {sort === s.value ? <View className="h-2.5 w-2.5 rounded-full bg-brand-500" /> : null}
-            </Pressable>
-          ))}
-        </View>
-      </Sheet>
-
-      <Sheet
-        visible={sheet === 'filters'}
-        onClose={() => setSheet(null)}
-        title="Filters"
-        footer={
-          <View className="flex-row">
-            <Button title="Reset" variant="secondary" className="mr-3 flex-1" onPress={() => setDraft({ ...EMPTY, categoryIds: [] })} />
-            <Button title="Show cars" className="flex-[2]" onPress={() => { setFilters(draft); setSheet(null); }} />
-          </View>
-        }
-      >
-        <ScrollView className="px-5" contentContainerClassName="pb-4">
-          <T variant="label" tone="muted" className="mb-2 mt-1">Price per day</T>
-          <View className="flex-row flex-wrap">{PRICE_BANDS.map((p) => <Chip key={p.label} label={p.label} className="mb-2" selected={draft.price?.label === p.label} onPress={() => setDraft((d) => ({ ...d, price: d.price?.label === p.label ? null : p }))} />)}</View>
-          <T variant="label" tone="muted" className="mb-2 mt-4">Car type</T>
-          <View className="flex-row flex-wrap">{['hatchback', 'sedan', 'compact_suv', 'suv', 'muv'].map((b) => <Chip key={b} label={BODY_TYPE[b]} className="mb-2" selected={draft.bodyTypes.includes(b)} onPress={() => toggle('bodyTypes', b)} />)}</View>
-          <T variant="label" tone="muted" className="mb-2 mt-4">Fuel</T>
-          <View className="flex-row flex-wrap">{Object.entries(FUEL).map(([k, l]) => <Chip key={k} label={l} className="mb-2" selected={draft.fuelTypes.includes(k)} onPress={() => toggle('fuelTypes', k)} />)}</View>
-          <T variant="label" tone="muted" className="mb-2 mt-4">Transmission</T>
-          <View className="flex-row">{['manual', 'automatic'].map((t) => <Chip key={t} label={t === 'manual' ? 'Manual' : 'Automatic'} selected={draft.transmission === t} onPress={() => setDraft((d) => ({ ...d, transmission: d.transmission === t ? null : t }))} />)}</View>
-          <T variant="label" tone="muted" className="mb-2 mt-4">Seats</T>
-          <View className="flex-row">{[5, 7].map((s) => <Chip key={s} label={`${s}+ seats`} selected={draft.seatsMin === s} onPress={() => setDraft((d) => ({ ...d, seatsMin: d.seatsMin === s ? null : s }))} />)}</View>
-          <T variant="label" tone="muted" className="mb-2 mt-4">Good to have</T>
-          <View className="flex-row flex-wrap">
-            <Chip label="Luxury" className="mb-2" selected={draft.luxury} onPress={() => flag('luxury')} />
-            <Chip label="Electric" className="mb-2" selected={draft.electric} onPress={() => flag('electric')} />
-            <Chip label="Instant book" className="mb-2" selected={draft.instant} onPress={() => flag('instant')} />
-            <Chip label="Doorstep delivery" className="mb-2" selected={draft.delivery} onPress={() => flag('delivery')} />
-          </View>
-          <T variant="label" tone="muted" className="mb-2 mt-4">Host rating</T>
-          <View className="flex-row">{[4, 4.5].map((r) => <Chip key={r} label={`${r}★ & above`} selected={draft.minHostRating === r} onPress={() => setDraft((d) => ({ ...d, minHostRating: d.minHostRating === r ? null : r }))} />)}</View>
-          {brands.data?.length ? (
-            <>
-              <T variant="label" tone="muted" className="mb-2 mt-4">Brand</T>
-              <View className="flex-row flex-wrap">{brands.data.map((b) => <Chip key={b.id} label={b.name} className="mb-2" selected={draft.brandIds.includes(b.id)} onPress={() => toggle('brandIds', b.id)} />)}</View>
-            </>
-          ) : null}
-          <T variant="caption" tone="subtle" className="mt-3">Prices exclude taxes and the refundable deposit.</T>
-        </ScrollView>
-      </Sheet>
-
-      <TripTimesSheet visible={sheet === 'times'} onClose={() => setSheet(null)} startAt={plan.startAt} endAt={plan.endAt} minLeadMinutes={config.data?.booking?.minLeadMinutes ?? 60} minHours={config.data?.booking?.minDurationHours ?? 4} onApply={plan.setTimes} />
     </Screen>
   );
 }

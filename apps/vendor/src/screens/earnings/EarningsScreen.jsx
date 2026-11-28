@@ -53,7 +53,19 @@ export function EarningsScreen({ navigation }) {
   const canWithdraw = account?.status === 'approved' && bankOk && w.availablePaise >= d.minWithdrawalPaise;
 
   return (
-    <Screen edges={['top']} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen edges={['top']} refreshing={q.isRefetching} onRefresh={q.refetch}
+      overlay={(
+        <>
+          <Sheet visible={sheet} onClose={() => setSheet(false)} title="Withdraw to bank" footer={<Button title={`Request ${money(Math.round(Number(amount || 0) * 100))}`} block disabled={!(Number(amount) * 100 >= d.minWithdrawalPaise) || Number(amount) * 100 > w.availablePaise} loading={withdraw.isPending} onPress={() => withdraw.mutate()} />}>
+            <View className="px-5 pb-3">
+              <Field label="Amount (₹)" value={amount} onChangeText={(t) => setAmount(t.replace(/\D/g, ''))} keyboardType="number-pad" hint={`Available ${money(w.availablePaise)}`} />
+              {bank.data ? <T variant="bodySm" tone="muted">To {bank.data.accountHolderName} · {bank.data.accountNumberMasked} · {bank.data.ifsc}</T> : null}
+              <T variant="caption" tone="subtle" className="mt-2">You’ll see the bank reference (UTR) here once the transfer is made.</T>
+            </View>
+          </Sheet>
+        </>
+      )}
+    >
       <View className="px-4 pt-4"><T variant="title">Earnings</T></View>
       <View className="mx-4 mt-4 rounded-lg bg-ink-900 p-5">
         <T variant="overline" className="text-ink-300">Available to withdraw</T>
@@ -87,13 +99,6 @@ export function EarningsScreen({ navigation }) {
         </Panel>
       </Section>
 
-      <Sheet visible={sheet} onClose={() => setSheet(false)} title="Withdraw to bank" footer={<Button title={`Request ${money(Math.round(Number(amount || 0) * 100))}`} block disabled={!(Number(amount) * 100 >= d.minWithdrawalPaise) || Number(amount) * 100 > w.availablePaise} loading={withdraw.isPending} onPress={() => withdraw.mutate()} />}>
-        <View className="px-5 pb-3">
-          <Field label="Amount (₹)" value={amount} onChangeText={(t) => setAmount(t.replace(/\D/g, ''))} keyboardType="number-pad" hint={`Available ${money(w.availablePaise)}`} />
-          {bank.data ? <T variant="bodySm" tone="muted">To {bank.data.accountHolderName} · {bank.data.accountNumberMasked} · {bank.data.ifsc}</T> : null}
-          <T variant="caption" tone="subtle" className="mt-2">You’ll see the bank reference (UTR) here once the transfer is made.</T>
-        </View>
-      </Sheet>
     </Screen>
   );
 }

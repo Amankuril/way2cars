@@ -23,7 +23,13 @@ export function SavedMethodsScreen() {
     </View>
   );
   return (
-    <Screen scroll={false} header={<Header title="Saved payment methods" />}>
+    <Screen scroll={false} header={<Header title="Saved payment methods" />}
+      overlay={(
+        <>
+          <Confirm visible={!!removing} title="Remove this payment method?" confirmLabel="Remove" tone="danger" loading={del.isPending} onCancel={() => setRemoving(null)} onConfirm={() => del.mutate(removing)} />
+        </>
+      )}
+    >
       {q.isLoading ? (
         <View>{intro}{[0, 1].map((i) => <Card key={i} className="mx-4 mb-3 py-1"><SkeletonRow /></Card>)}</View>
       ) : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : (
@@ -47,7 +53,6 @@ export function SavedMethodsScreen() {
           ListEmptyComponent={<EmptyState icon={CreditCard} title="Nothing saved" message="Choose “save this card” in Razorpay checkout to pay faster next time." />}
         />
       )}
-      <Confirm visible={!!removing} title="Remove this payment method?" confirmLabel="Remove" tone="danger" loading={del.isPending} onCancel={() => setRemoving(null)} onConfirm={() => del.mutate(removing)} />
     </Screen>
   );
 }

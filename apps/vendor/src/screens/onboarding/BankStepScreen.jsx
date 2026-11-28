@@ -41,7 +41,13 @@ export function BankStepScreen({ navigation }) {
   }
   const ready = f.accountHolderName.trim().length >= 2 && /^\d{9,18}$/.test(f.accountNumber) && f.accountNumber === f.confirmAccountNumber && /^[A-Za-z]{4}0[A-Za-z0-9]{6}$/.test(f.ifsc) && uploader.slots.proof?.fileId;
   return (
-    <Screen bg="surface" header={<Header title="Bank account" />} footer={<Button title="Save bank details" size="lg" block disabled={!ready || uploader.busy} loading={save.isPending} onPress={() => save.mutate()} />}>
+    <Screen bg="surface" header={<Header title="Bank account" />} footer={<Button title="Save bank details" size="lg" block disabled={!ready || uploader.busy} loading={save.isPending} onPress={() => save.mutate()} />}
+      overlay={(
+        <>
+          <SourceChooser visible={chooser} onClose={() => setChooser(false)} onPick={(source) => uploader.take('proof', 'bank_proof', { source })} />
+        </>
+      )}
+    >
       <View className="px-5 pt-5">
         <Notice tone="info" className="mb-5">Earnings are paid to this account. The holder name should match your ID or company.</Notice>
         <Field label="Account holder name" value={f.accountHolderName} onChangeText={set('accountHolderName')} autoCapitalize="words" error={errors.accountHolderName} />
@@ -53,7 +59,6 @@ export function BankStepScreen({ navigation }) {
         <T variant="label" tone="muted" className="mb-2">Cancelled cheque or passbook photo</T>
         <View className="w-1/2"><PhotoTile label="Add photo" source={uploader.slots.proof?.uri ? { uri: uploader.slots.proof.uri } : undefined} state={uploader.slots.proof?.state} error={uploader.slots.proof?.error} onPress={() => setChooser(true)} /></View>
       </View>
-      <SourceChooser visible={chooser} onClose={() => setChooser(false)} onPick={(source) => uploader.take('proof', 'bank_proof', { source })} />
     </Screen>
   );
 }
