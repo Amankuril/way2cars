@@ -1,7 +1,5 @@
 node_modules/
 dist/
-.env
-.env.*
 !.env.example
 storage/
 coverage/
@@ -13,3 +11,4 @@ liveReleases/*.apk
 
 # Play Store bundles + upload keystore copy (never commit)
 aab/
+config.bat

@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "env": "node scripts/write-env.js",
-    "start": "node scripts/write-env.js && react-native start",
+    "start": "node init && node scripts/write-env.js && react-native start",
     "android": "node scripts/write-env.js && react-native run-android",
-    "build:release": "node scripts/write-env.js && cd android && ./gradlew assembleRelease",
+    "build:release": "node init && node scripts/write-env.js && cd android && ./gradlew assembleRelease",
     "lint": "eslint src",
     "test": "jest"
   },

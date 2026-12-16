@@ -5,9 +5,9 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=.env src/server.js",
-    "dev:memory-db": "node --env-file-if-exists=.env scripts/dev-memory-db.js",
-    "start": "node src/server.js",
+    "dev": "node init && node --watch --env-file-if-exists=.env src/server.js",
+    "dev:memory-db": "node init && node --env-file-if-exists=.env scripts/dev-memory-db.js",
+    "start": "node init && node src/server.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",

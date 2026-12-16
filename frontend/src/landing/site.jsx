@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Mail, MapPin, Menu, Phone, X } from 'lucide-react';
 import MARK from '@shared/assets/mark.png';
 
-export const PHONE = '8105997555';
-export const PHONE_DISPLAY = '81059 97555';
+export const PHONE = '9133145033';
+export const PHONE_DISPLAY = '91331 45033';
 export const TEL = `tel:+91${PHONE}`;
 export const EMAIL = 'way2carstechnology@gmail.com';
 export const COMPANY = 'Way2Cars Technology Private Limited';
