@@ -11,9 +11,9 @@
     "frontend"
   ],
   "scripts": {
-    "dev:backend": "npm run dev -w @way2cars/backend",
-    "dev:frontend": "npm run dev -w @way2cars/frontend",
-    "build:frontend": "npm run build -w @way2cars/frontend",
+    "dev:backend": "node init && npm run dev -w @way2cars/backend",
+    "dev:frontend": "node init && npm run dev -w @way2cars/frontend",
+    "build:frontend": "node init && npm run build -w @way2cars/frontend",
     "test": "npm test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present"
   }

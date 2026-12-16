@@ -9,7 +9,7 @@ const l = (items) => ({ type: 'list', items });
 
 const CONTACT = {
   company: 'Way2Cars Technology Private Limited',
-  phone: '8105997555',
+  phone: '9133145033',
   email: 'way2carstechnology@gmail.com',
   website: 'www.way2cars.io',
   registered: '14-38, Adharsha Nagar, Bachannapet, Jangaon, Telangana – 506221',
@@ -18,7 +18,7 @@ const CONTACT = {
 
 // ------------------------------------------------------------------ Privacy Policy
 const privacy = [
-  ...p('Way2Cars Technology Private Limited — Website and Mobile Applications', 'Effective Date: 30 October 2026 · Last Updated: 30 October 2026'),
+  ...p('Way2Cars Technology Private Limited — Website and Mobile Applications', 'Effective Date: 30 October 2026 · Last Updated: 16 December 2026'),
   h('1. Introduction'),
   ...p(
     'Way2Cars Technology Private Limited ("Way2Cars", "Company", "we", "our" or "us") is committed to protecting the privacy and personal information of individuals using our website, mobile applications and related services.',
@@ -42,6 +42,13 @@ const privacy = [
   l(['Displaying nearby vehicles.', 'Identifying pickup and drop-off locations.', 'Supporting vehicle handover and return.', 'Providing location-based services.', 'Improving booking coordination.', 'Addressing safety, security and fraud-related concerns.']),
   ...p('Location access is subject to your device permissions and the functionality of the relevant service. You can manage location permissions through your device settings.', 'F. Device and Usage Information', 'We may automatically collect certain technical and usage information, including:'),
   l(['IP address.', 'Device type and operating system.', 'Browser and application version.', 'Device identifiers, where permitted.', 'Login and session information.', 'Vehicle searches and vehicle views.', 'Booking attempts and abandoned bookings.', 'Application activity and navigation.', 'Crash reports and performance information.', 'Date, time and duration of usage.']),
+  ...p('G. Device Permissions', 'Our mobile applications ask for device permissions only when a feature needs them, and you can allow or deny each permission in your device settings at any time:'),
+  l([
+    'Location: to show nearby vehicles and to set pickup and drop-off points. Used only while the app is in use.',
+    'Camera and photo library: to upload your driving licence and KYC documents, vehicle photographs and inspection photographs.',
+    'Notifications: to send booking confirmations, trip reminders, payment updates and support replies.',
+  ]),
+  ...p('If you deny a permission, the related feature may not work, but you can still use the rest of the application. We do not access your contacts, microphone or other files on your device.'),
   h('3. Purpose of Collecting Information'),
   ...p('We use personal information for legitimate business and service-related purposes, including:'),
   l([
@@ -92,7 +99,8 @@ const privacy = [
   ...p(
     'D. Government and Legal Authorities — Information may be disclosed where required by applicable law, court orders, lawful government requests or for the establishment, exercise or defence of legal claims.',
     'E. Professional Advisers — Relevant information may be shared with authorised legal advisers, accountants, auditors and compliance professionals where necessary.',
-    'We take reasonable steps to ensure that third parties processing personal information on our behalf are subject to appropriate confidentiality, security and contractual obligations.',
+    'We take reasonable steps to ensure that third parties processing personal information on our behalf are subject to appropriate confidentiality, security and contractual obligations, and that they protect your information to the same or an equivalent standard as described in this Privacy Policy.',
+    'We do not use your personal information to track you across apps or websites owned by other companies, and we do not share it with data brokers.',
   ),
   h('9. Application Analytics and Customer Engagement'),
   ...p('Way2Cars may use analytics and application monitoring tools to understand how customers interact with our website and mobile applications.', 'This may include tracking:'),
@@ -122,8 +130,9 @@ const privacy = [
   ),
   h('14. Account Deletion'),
   ...p(
-    'Customers and hosts may request account deletion through the application, where the feature is available, or by contacting our support team.',
-    'Upon receiving a valid request, Way2Cars will process it in accordance with applicable laws and data-retention requirements.',
+    'Customers can delete their account at any time from within the Way2Cars app: open Account, choose Delete account and confirm. If you have an upcoming or active trip, please complete or cancel it first.',
+    `Customers and hosts can also request deletion by emailing ${CONTACT.email} or calling ${CONTACT.phone} from their registered mobile number. No booking or payment is needed to make this request.`,
+    'Once a deletion request is confirmed, your account is closed immediately and you will no longer be able to sign in. We delete or anonymise your personal information within 30 days, except the records described below.',
     'Certain records relating to completed bookings, financial transactions, security deposits, refunds, agreements, disputes and legal compliance may be retained for the required period.',
     'Account deletion may affect access to booking history, wallet services and other platform features.',
   ),
